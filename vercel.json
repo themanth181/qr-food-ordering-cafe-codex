@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/table/:table", "destination": "/index.html" },
+    { "source": "/vendor", "destination": "/index.html" },
+    { "source": "/qr", "destination": "/index.html" }
+  ]
+}
