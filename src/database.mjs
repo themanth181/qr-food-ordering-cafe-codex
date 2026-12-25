@@ -24,6 +24,19 @@ const items = [
   ['lava-cake', 'desserts', 'Warm cocoa cake', 'A soft-centered chocolate cake with vanilla cream.', 620, 'cake', 0],
 ];
 
+export function getSeedMenu() {
+  return {
+    categories: categories.map(([id, name, sortOrder]) => ({ id, name, sortOrder })),
+    items: items.map(([id, categoryId, name, description, priceCents, art, featured]) => ({
+      id, categoryId, name, description, priceCents, art, featured,
+    })),
+  };
+}
+
+export function isBrowserDemo() {
+  return Boolean(process.env.VERCEL && !process.env.TURSO_DATABASE_URL?.trim());
+}
+
 let client;
 let initPromise;
 

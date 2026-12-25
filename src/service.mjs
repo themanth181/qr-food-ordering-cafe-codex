@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
-import { ensureDatabase } from './database.mjs';
+import { ensureDatabase, getSeedMenu, isBrowserDemo } from './database.mjs';
 
 export class ServiceError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
 export async function getMenu() {
+  if (isBrowserDemo()) return getSeedMenu();
   const db = await ensureDatabase();
   const [categoryResult, itemResult] = await Promise.all([
     db.execute('SELECT id, name, sort_order FROM categories ORDER BY sort_order'),
