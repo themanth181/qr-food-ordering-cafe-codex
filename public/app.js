@@ -214,7 +214,7 @@ async function placeOrder() {
   button.disabled = true;
   button.textContent = 'Sending to the café…';
   try {
-    const response = await fetch('/api/orders', {
+    const response = await cafeData.request('/api/orders', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tableId: state.tableId, items: cartLines().map(line => ({ itemId: line.item.id, quantity: line.quantity })) }),
     });
@@ -250,7 +250,7 @@ function renderVendor() {
 
 async function fetchOrders() {
   try {
-    const response = await fetch('/api/orders', { cache: 'no-store' });
+    const response = await cafeData.request('/api/orders', { cache: 'no-store' });
     if (!response.ok) throw new Error('Could not load orders.');
     const data = await response.json();
     state.orders = data.orders;
@@ -283,7 +283,7 @@ function paintOrders() {
 async function updateOrder(orderId, action, button) {
   button.disabled = true;
   try {
-    const response = await fetch(`/api/order-action?id=${encodeURIComponent(orderId)}&action=${encodeURIComponent(action)}`, { method: 'PATCH' });
+    const response = await cafeData.request(`/api/order-action?id=${encodeURIComponent(orderId)}&action=${encodeURIComponent(action)}`, { method: 'PATCH' });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Could not update order.');
     state.orders = state.orders.map(order => order.id === data.order.id ? data.order : order);
@@ -324,6 +324,7 @@ window.addEventListener('afterprint', () => {
 });
 
 async function start() {
+  try { await cafeData.initialize(); } catch { /* The menu request can still report an outage. */ }
   const match = location.pathname.match(/^\/table\/([1-6])\/?$/);
   if (match) state.tableId = Number(match[1]);
   if (location.pathname === '/vendor') { renderVendor(); return; }
@@ -337,6 +338,7 @@ async function start() {
     const response = await fetch('/api/menu');
     if (!response.ok) throw new Error('The menu did not load.');
     state.menu = await response.json();
+    cafeData.setMenu(state.menu);
     renderCustomer();
   } catch {
     app.innerHTML = `${header(state.tableId, 'customer')}<main class="not-found"><span class="boot-mark">m.</span><h1>The coffee’s brewing.</h1><p>We couldn’t load the menu. Refresh this page in a moment and give us another try.</p><button type="button" class="primary-button" onclick="location.reload()">Try again ${icon('arrow')}</button></main>`;

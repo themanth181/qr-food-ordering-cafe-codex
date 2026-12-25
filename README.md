@@ -23,6 +23,8 @@ Without Turso credentials, local mode stores data in `data/morrow-cafe.db`. Orde
 
 Vercel Functions run on separate instances with an ephemeral filesystem, so the local database file is only for local development. Production uses Turso Cloud, a hosted SQLite-compatible database. Vercel’s Turso integration provides the `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` variables.
 
+Without a Turso URL, the deployed site runs in browser demo mode. Orders and vendor updates are stored in the current browser and shared across its tabs. Connect Turso to share orders across devices and retain them centrally.
+
 1. Push this project to a Git repository.
 2. In Vercel, choose **Add New → Project** and import that repository. Keep the project root at this folder. Vercel can serve the `public` directory and build the root `api` functions without a frontend build command.
 3. Add the **Turso Cloud** integration from the Vercel Marketplace and connect a database to this project. Make sure the integration variables are available to both Preview and Production deployments.
